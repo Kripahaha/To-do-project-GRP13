@@ -1,8 +1,5 @@
-/**
- * Production Environment Configuration
- */
 export const environment = {
   production: true,
-  apiUrl: '/api',
+  apiUrl: 'https://taskflow-ai-backend-mrso.onrender.com/api',
   useMockData: false
 };
