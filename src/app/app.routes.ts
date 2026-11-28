@@ -52,6 +52,14 @@ export const routes: Routes = [
       ),
     canActivate: [authGuard, roleGuard('USER')]
   },
+    {
+    path: 'user/ai-planner',
+    loadComponent: () =>
+      import('./components/user/ai-planner/ai-planner.component').then(
+        (m) => m.AiPlannerComponent
+      ),
+    canActivate: [authGuard, roleGuard('USER')]
+  },
   {
     path: 'admin/dashboard',
     loadComponent: () =>

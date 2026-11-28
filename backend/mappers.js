@@ -22,6 +22,9 @@ export function toTask(row) {
     status: row.status,
     userId: String(row.user_id),
     userName: row.user_name ?? undefined,
+    goalId: row.goal_id == null ? undefined : String(row.goal_id),
+    objectiveId: row.objective_id ?? undefined,
+    estimatedMinutes: row.estimated_minutes ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at ?? undefined,
   };

@@ -15,6 +15,19 @@
       [pageSubtitle]="'Welcome back, ' + (authService.currentUser()?.name || 'User') + '! Here is your productivity summary.'"
       (toggleSidebar)="toggleSidebar()"
     ></app-navbar>
+    <!-- AI Planner Navigation -->
+<div class="flex justify-end mb-5">
+    <a
+        routerLink="/user/ai-planner"
+        class="inline-flex items-center gap-2 px-5 py-3
+               rounded-xl bg-gradient-to-r
+               from-[#7054C8] to-[#A5A0F5]
+               text-white font-semibold shadow-md
+               hover:opacity-90 transition-all">
+        <i class="pi pi-sparkles"></i>
+        AI Goal Planner
+    </a>
+</div>
 
     <!-- OVERVIEW STATISTICS CARDS -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">
@@ -272,14 +285,16 @@
                     <i class="pi pi-pencil text-xs"></i>
                   </button>
 
-                  <button
-                    type="button"
-                    (click)="onDeleteTask(task, $event)"
-                    class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center transition-colors cursor-pointer"
-                    title="Delete task"
-                  >
-                    <i class="pi pi-trash text-xs"></i>
-                  </button>
+                  @if (!task.goalId) {
+    <button
+        type="button"
+        (click)="onDeleteTask(task, $event)"
+        class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center transition-colors cursor-pointer"
+        title="Delete task"
+    >
+        <i class="pi pi-trash text-xs"></i>
+    </button>
+}
                 </div>
               </div>
             </div>

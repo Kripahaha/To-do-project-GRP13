@@ -106,9 +106,37 @@ export default async function taskRoutes(app) {
   });
 
   // DELETE /api/tasks/:id
-  app.delete('/api/tasks/:id', { schema: { params: idParams } }, async (request, reply) => {
-    const count = await db('tasks').where({ id: request.params.id, user_id: request.user.id }).del();
-    if (!count) return reply.code(404).send({ message: 'Task not found' });
+  app.delete('/api/tasks/:id', {
+    schema: { params: idParams }
+}, async (request, reply) => {
+
+    const count = await db('tasks')
+        .where({
+            id: request.params.id,
+            user_id: request.user.id
+        })
+        .whereNull('goal_id')
+        .del();
+
+    if (!count) {
+        const task = await db('tasks')
+            .where({
+                id: request.params.id,
+                user_id: request.user.id
+            })
+            .first();
+
+        if (!task) {
+            return reply.code(404).send({
+                message: 'Task not found'
+            });
+        }
+
+        return reply.code(400).send({
+            message: 'Goal-linked tasks cannot be deleted individually. Use the AI planner to adjust your plan.'
+        });
+    }
+
     return reply.code(204).send();
-  });
+});
 }

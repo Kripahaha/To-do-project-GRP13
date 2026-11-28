@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -57,12 +58,13 @@ export function taskTitleValidator(min: number = 3, max: number = 100): Validato
 @Component({
   selector: 'app-user-dashboard',
   standalone: true,
-  imports: [
+    imports: [
     CommonModule,
     ReactiveFormsModule,
     Dialog,
     NavbarComponent,
-    SidebarComponent
+    SidebarComponent,
+    RouterLink
   ],
   templateUrl: './user-dashboard.component.html',
   styleUrl: './user-dashboard.component.css'

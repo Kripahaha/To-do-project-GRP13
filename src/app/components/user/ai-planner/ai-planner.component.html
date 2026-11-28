@@ -1,0 +1,710 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="planner-page">
+
+    <header class="planner-header">
+
+    <div class="workspace-nav">
+        <a routerLink="/user/dashboard" class="back-link">
+            <i class="pi pi-arrow-left"></i>
+            TaskFlow Dashboard
+        </a>
+
+        <div class="workspace-actions">
+            <span class="workspace-label">
+                <i class="pi pi-sparkles"></i>
+                AI Workspace
+            </span>
+
+            <button type="button"
+                    class="theme-toggle"
+                    [attr.aria-label]="themeService.isDarkMode()
+                        ? 'Switch to light mode'
+                        : 'Switch to dark mode'"
+                    (click)="themeService.toggleTheme()">
+                <i class="pi"
+                   [ngClass]="themeService.isDarkMode()
+                       ? 'pi-sun'
+                       : 'pi-moon'">
+                </i>
+            </button>
+        </div>
+    </div>
+
+    <div class="planner-hero">
+    <div class="hero-content">
+        <h1>AI Goal Planner</h1>
+        <p>Turn your goals into daily tasks, track your progress and adapt your schedule with AI.</p>
+        <div class="hero-tags">
+            <span><i class="pi pi-calendar"></i> Plan</span>
+            <span><i class="pi pi-chart-line"></i> Track</span>
+            <span><i class="pi pi-sync"></i> Adapt</span>
+        </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="228" cy="236" rx="174" ry="12" fill="#241634" opacity=".25"/>
+            <path d="M32 207 Q140 100 225 190 T408 130 L408 235 H32Z" fill="#f4a68e" opacity=".25"/>
+            <!-- Calendar -->
+            <g transform="translate(104 20) rotate(-6 100 100)">
+                <rect x="10" y="14" width="204" height="196" rx="16" fill="#49336e"/>
+                <rect width="204" height="196" rx="16" fill="#fff0e5"/>
+                <path d="M16 0 H188 Q204 0 204 16 V48 H0 V16 Q0 0 16 0Z" fill="#aa91e3"/>
+                <g fill="none" stroke="#58417f" stroke-width="8" stroke-linecap="round"><path d="M44 16 V-5 Q44 -17 55 -17 T66 -5 V16"/><path d="M139 16 V-5 Q139 -17 150 -17 T161 -5 V16"/></g>
+                <g fill="#e5cde4"><rect x="20" y="65" width="45" height="32" rx="5"/><rect x="79" y="65" width="45" height="32" rx="5"/><rect x="138" y="65" width="45" height="32" rx="5"/><rect x="20" y="110" width="45" height="32" rx="5"/><rect x="79" y="110" width="45" height="32" rx="5"/><rect x="138" y="110" width="45" height="32" rx="5"/><rect x="20" y="155" width="45" height="23" rx="5"/><rect x="79" y="155" width="45" height="23" rx="5"/></g>
+                <g fill="none" stroke="#6750a1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 80 l10 9 16 -18"/><path d="M89 80 l10 9 16 -18"/><path d="M148 125 l10 9 16 -18"/></g>
+            </g>
+            <!-- Progress chart -->
+            <g transform="translate(293 117)"><rect x="0" y="65" width="24" height="52" rx="5" fill="#82b9d5"/><rect x="34" y="38" width="24" height="79" rx="5" fill="#b5a2ee"/><rect x="68" y="4" width="24" height="113" rx="5" fill="#f1ad8b"/><path d="M-7 119 H100" stroke="#f9dfdb" stroke-width="4" stroke-linecap="round"/></g>
+            <!-- Target -->
+            <g transform="translate(87 181)"><circle r="57" fill="#63458b"/><circle r="49" fill="#f8d6b7"/><circle r="36" fill="#8d70c3"/><circle r="23" fill="#f8d6b7"/><circle r="10" fill="#63458b"/><path d="M0 0 L49 -49" stroke="#49336e" stroke-width="6" stroke-linecap="round"/><path d="M49 -49 l-3 18 19 -3 -5 -11Z" fill="#f4a68e"/></g>
+        </svg>
+    </div>
+</div>
+
+</header>
+
+    @if (error() && !generatedPlan() && !selectedGoal()) {
+        <div class="alert error-alert" role="alert">{{ error() }}</div>
+    }
+
+    @if (loading() && !generatedPlan() && !selectedGoal()) {
+    <div class="loading-banner" role="status">
+
+        <div class="loading-orb">
+            <i class="pi pi-spin pi-spinner"></i>
+        </div>
+
+        <div>
+            <strong>Processing your request</strong>
+            <p>Please wait while your workspace is updated.</p>
+        </div>
+
+    </div>
+}
+
+<!-- Create Goal -->
+<section class="planner-card creation-card">
+
+    <div class="section-heading">
+        <div class="section-icon">
+            <i class="pi pi-bullseye"></i>
+        </div>
+
+        <div>
+            <span class="section-eyebrow">YOUR NEXT MILESTONE</span>
+            <h2>Create a Goal</h2>
+            <p>Define your ambition. Let AI structure the journey.</p>
+        </div>
+    </div>
+
+        <form #goalForm="ngForm"
+              (ngSubmit)="generatePlan()">
+
+            <div class="form-grid">
+
+                <div class="form-field full-width">
+                    <label>What is your goal?</label>
+                    <textarea
+                        name="goal"
+                        [(ngModel)]="form.goal"
+                        placeholder="e.g. Learn Python programming"
+                        maxlength="1000"
+                        required>
+                    </textarea>
+                </div>
+
+                <div class="form-field">
+                    <label>Duration (days)</label>
+                    <input type="number"
+                           name="totalDays"
+                           [(ngModel)]="form.totalDays"
+                           min="1" max="90" required>
+                </div>
+
+                <div class="form-field">
+                    <label>Daily availability (minutes)</label>
+                    <input type="number"
+                           name="dailyMinutes"
+                           [(ngModel)]="form.dailyMinutes"
+                           min="5" max="1440" required>
+                </div>
+
+                <div class="form-field">
+                    <label>Start date</label>
+                    <input type="date"
+                           name="startDate"
+                           [(ngModel)]="form.startDate"
+                           [min]="today()"
+                           required>
+                </div>
+
+                <div class="form-field">
+                    <label>Experience level</label>
+                    <select name="experience"
+                            [(ngModel)]="form.experience">
+                        <option>Beginner</option>
+                        <option>Intermediate</option>
+                        <option>Advanced</option>
+                    </select>
+                </div>
+
+                <div class="form-field full-width">
+                    <label>Challenges or preferences</label>
+                    <textarea
+                        name="challenges"
+                        [(ngModel)]="form.challenges"
+                        maxlength="1000"
+                        placeholder="e.g. Difficulty understanding loops">
+                    </textarea>
+                </div>
+
+                <div class="form-field full-width">
+                    <label>AI Provider</label>
+
+                    <div class="provider-options">
+
+    <button type="button"
+            class="provider-card gemini-card"
+            [class.selected]="form.provider === 'gemini'"
+            [attr.aria-pressed]="form.provider === 'gemini'"
+            [disabled]="loading()"
+            (click)="form.provider = 'gemini'">
+
+        <div class="provider-top">
+            <div class="provider-logo gemini-logo">
+                <i class="pi pi-sparkles"></i>
+            </div>
+
+            <span class="selection-indicator">
+                @if (form.provider === 'gemini') {
+                    <i class="pi pi-check"></i>
+                }
+            </span>
+        </div>
+
+        <strong>Google Gemini</strong>
+        <span class="provider-description">
+            Powered by Google's Gemini models
+        </span>
+
+    </button>
+
+    <button type="button"
+            class="provider-card groq-card"
+            [class.selected]="form.provider === 'groq'"
+            [attr.aria-pressed]="form.provider === 'groq'"
+            [disabled]="loading()"
+            (click)="form.provider = 'groq'">
+
+        <div class="provider-top">
+            <div class="provider-logo groq-logo">
+                <i class="pi pi-bolt"></i>
+            </div>
+
+            <span class="selection-indicator">
+                @if (form.provider === 'groq') {
+                    <i class="pi pi-check"></i>
+                }
+            </span>
+        </div>
+
+        <strong>Groq</strong>
+        <span class="provider-description">
+            Powered by Groq inference
+        </span>
+
+    </button>
+
+</div>
+                </div>
+
+            </div>
+
+            <button type="submit"
+        class="primary-button generate-button"
+        [disabled]="goalForm.invalid || loading()">
+
+    @if (loading()) {
+        <i class="pi pi-spin pi-spinner"></i>
+        Processing...
+    } @else {
+        <i class="pi pi-sparkles"></i>
+        Generate AI Plan
+        <i class="pi pi-arrow-right"></i>
+    }
+
+</button>
+
+        </form>
+    </section>
+
+    <!-- Initial Plan Preview -->
+@if (generatedPlan(); as result) {
+
+    <p-dialog
+        header="Generated Plan"
+        [visible]="true"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [closable]="!loading()"
+        [closeOnEscape]="!loading()"
+        [dismissableMask]="false"
+        [style]="{ width: '94vw', maxWidth: '1000px' }"
+        [contentStyle]="{ maxHeight: '78vh', overflow: 'auto' }"
+        (visibleChange)="!$event && cancelGeneratedPlan()">
+
+        <section class="planner-card roadmap-card" id="generated-plan">
+
+    <div class="section-heading">
+        <div class="section-icon roadmap-icon">
+            <i class="pi pi-map"></i>
+        </div>
+
+        <div>
+            <h2>{{ result.plan.goal }}</h2>
+<p>Review your plan before saving.</p>
+        </div>
+    </div>
+
+            <div class="plan-metadata">
+                <span>Provider: {{ result.provider | uppercase }}</span>
+                <span>Model: {{ result.model }}</span>
+                <span>Response time: {{ result.responseTime }}s</span>
+                <span>Duration: {{ result.plan.totalDays }} days</span>
+                <span>Deadline: {{ result.plan.endDate }}</span>
+            </div>
+
+            <div class="task-list timeline">
+
+    @for (task of result.plan.tasks; track $index) {
+
+        <div class="timeline-item">
+
+            <div class="timeline-marker">
+                <span>DAY</span>
+                <strong>{{ task.day }}</strong>
+            </div>
+
+            <article class="plan-task">
+
+                <div class="task-heading">
+                    <h3>{{ task.title }}</h3>
+
+                    <span class="priority"
+                          [attr.data-priority]="task.priority">
+                        {{ task.priority }}
+                    </span>
+                </div>
+
+                <p>{{ task.description }}</p>
+
+                <div class="task-metadata">
+                    <span>
+                        <i class="pi pi-clock"></i>
+                        {{ task.estimatedMinutes }} minutes
+                    </span>
+
+                    <span>
+                        <i class="pi pi-calendar"></i>
+                        {{ task.dueDate | date:'dd MMM yyyy' }}
+                    </span>
+                </div>
+
+            </article>
+
+        </div>
+
+    }
+
+</div>
+            @if (error()) {
+                <div class="alert error-alert" role="alert">{{ error() }}</div>
+            }
+            <button type="button" class="primary-button"
+                    [disabled]="loading()"
+                    (click)="savePlan()">
+                @if (loading()) {
+                    <i class="pi pi-spin pi-spinner"></i>
+                    Saving plan...
+                } @else {
+                    Approve &amp; Save Plan
+                }
+            </button>
+
+                </section>
+
+    </p-dialog>
+    }
+
+    <!-- Saved Goals -->
+<section class="planner-card goals-panel">
+
+    <div class="section-heading">
+        <div class="section-icon goals-icon">
+            <i class="pi pi-chart-line"></i>
+        </div>
+
+        <div>
+            <span class="section-eyebrow">YOUR JOURNEY</span>
+            <h2>My Goals</h2>
+            <p>Track milestones and stay on course.</p>
+        </div>
+
+        <span class="goal-count">
+            {{ goals().length }}
+        </span>
+    </div>
+
+        @for (goal of goals(); track goal.id) {
+
+            <article class="goal-card">
+
+                <div class="goal-heading">
+                    <h3>{{ goal.goal }}</h3>
+                    <strong>
+                        {{ goal.progress.progressPercentage }}%
+                    </strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         [style.width.%]="goal.progress.progressPercentage">
+                    </div>
+                </div>
+
+                <p>
+                    {{ goal.progress.completedObjectives }}
+                    of {{ goal.progress.totalObjectives }}
+                    objectives completed
+                </p>
+
+                <div class="plan-metadata">
+                    <span>Deadline: {{ goal.deadline }}</span>
+                    <span>{{ goal.dailyMinutes }} min/day</span>
+                    <span>{{ goal.provider | uppercase }}</span>
+                </div>
+
+                <details>
+                    <summary>View goal tasks</summary>
+
+                    @for (task of goal.tasks; track task.id) {
+
+                        <div class="saved-task">
+                            <div>
+                                <strong>{{ task.title }}</strong>
+                                <p>
+                                    {{ task.dueDate }} ·
+                                    {{ task.estimatedMinutes }} min
+                                </p>
+                            </div>
+
+                            <span [class.completed]="task.status === 'Completed'">
+                                {{ task.status }}
+                            </span>
+                        </div>
+                    }
+
+                </details>
+
+                <button class="secondary-button adapt-button"
+        [disabled]="loading() || goal.progress.pendingObjectives === 0"
+        (click)="openReschedule(goal)">
+
+    <i class="pi pi-sync"></i>
+    Adapt Schedule
+    <i class="pi pi-arrow-right"></i>
+
+</button>
+            </article>
+
+        } @empty {
+
+            <div class="empty-state">
+
+    <div class="empty-icon">
+        <i class="pi pi-flag"></i>
+    </div>
+
+    <h3>Your journey starts here</h3>
+
+    <p>
+        Create your first personalized plan
+        and start working towards your goals.
+    </p>
+
+</div>
+
+        }
+
+    </section>
+
+   <!-- Adaptive Rescheduling -->
+@if (selectedGoal(); as goal) {
+
+    <p-dialog
+        header="Adapt Schedule"
+        [visible]="true"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [closable]="!loading()"
+        [closeOnEscape]="!loading()"
+        [dismissableMask]="false"
+        [style]="{ width: '94vw', maxWidth: '1200px' }"
+        [contentStyle]="{ maxHeight: '78vh', overflow: 'auto' }"
+        (visibleChange)="!$event && cancelReschedule()">
+
+        <section class="planner-card adaptive-card" id="adaptive-schedule">
+
+    <div class="section-heading">
+    <div>
+        <h2>{{ goal.goal }}</h2>
+        <p>Current progress: {{ goal.progress.progressPercentage }}%</p>
+    </div>
+</div>
+
+    <div class="adaptive-note">
+        <i class="pi pi-shield"></i>
+        <span>
+            Your completed tasks and existing progress
+            will be preserved.
+        </span>
+    </div>
+            <div class="adaptive-workspace">
+            <form #adaptiveForm="ngForm"
+                  (ngSubmit)="generateReschedule()">
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label>Reschedule from</label>
+                        <input type="date"
+                               name="currentDate"
+                               [(ngModel)]="rescheduleForm.currentDate"
+                               [min]="goal.startDate"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Revised deadline</label>
+                        <input type="date"
+                               name="deadline"
+                               [(ngModel)]="rescheduleForm.deadline"
+                               [min]="rescheduleForm.currentDate"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Daily availability (minutes)</label>
+                        <input type="number"
+                               name="dailyMinutes"
+                               [(ngModel)]="rescheduleForm.dailyMinutes"
+                               min="5" max="1440" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>AI Provider</label>
+                        <select name="provider"
+                                [(ngModel)]="rescheduleForm.provider">
+                            <option value="gemini">Google Gemini</option>
+                            <option value="groq">Groq</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label>Reason for rescheduling</label>
+                        <textarea
+                            name="reason"
+                            [(ngModel)]="rescheduleForm.reason"
+                            maxlength="1000"
+                            placeholder="e.g. College exams and reduced availability">
+                        </textarea>
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button type="submit"
+                            class="primary-button"
+                            [disabled]="adaptiveForm.invalid || loading()">
+                        Generate Revised Plan
+                    </button>
+
+                    <button type="button"
+                            class="secondary-button"
+                            [disabled]="loading()"
+                            (click)="cancelReschedule()">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+<div class="adaptive-preview">
+
+    @if (loading()) {
+        <div class="empty-state">
+            <i class="pi pi-spin pi-spinner"></i>
+            <h3>Updating your schedule</h3>
+            <p>Please wait while AI processes your request.</p>
+        </div>
+    } @else if (error()) {
+        <div class="alert error-alert" role="alert">
+            {{ error() }}
+        </div>
+    } @else if (!revisedProposal()) {
+        <div class="empty-state">
+            <i class="pi pi-calendar"></i>
+            <h3>Revised Schedule</h3>
+            <p>Your updated schedule and feasibility analysis
+               will appear here.</p>
+        </div>
+    }
+            <!-- Revised Proposal Preview -->
+            @if (revisedProposal(); as proposal) {
+
+                <div class="proposal-section" id="revised-proposal">
+
+    <div class="feasibility-heading">
+        <h3>Schedule Feasibility</h3>
+
+        <span class="feasibility-status"
+              [class.feasible]="proposal.feasibility.isFeasible"
+              [class.infeasible]="!proposal.feasibility.isFeasible">
+
+            @if (proposal.feasibility.isFeasible) {
+                <i class="pi pi-check-circle"></i>
+                Achievable
+            } @else {
+                <i class="pi pi-exclamation-triangle"></i>
+                Insufficient Time
+            }
+
+        </span>
+    </div>
+
+                    <div class="feasibility-grid">
+
+                        <div>
+                            <span>Required time</span>
+                            <strong>
+                                {{ proposal.feasibility.requiredMinutes }} min
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Available time</span>
+                            <strong>
+                                {{ proposal.feasibility.availableMinutes }} min
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Time shortage</span>
+                            <strong>
+                                {{ proposal.feasibility.shortageMinutes }} min
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Recommended duration</span>
+                            <strong>
+                                {{ proposal.feasibility.recommendedDays }} days
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    @if (proposal.status === 'INSUFFICIENT_TIME') {
+
+                        <div class="alert error-alert">
+                            {{ proposal.message }}
+                        </div>
+
+                    } @else if (proposal.revisedPlan; as plan) {
+
+                        <h3>Revised Schedule</h3>
+
+                        <div class="plan-metadata">
+                            <span>Provider: {{ proposal.provider | uppercase }}</span>
+                            <span>Response time: {{ proposal.responseTime }}s</span>
+                            <span>Existing progress: {{ proposal.previousProgress }}%</span>
+                            <span>Deadline: {{ plan.endDate }}</span>
+                        </div>
+
+                        <p>Completed tasks will be preserved.</p>
+
+                        @if (plan.limitations) {
+                            <div class="alert">
+                                {{ plan.limitations }}
+                            </div>
+                        }
+
+                        <div class="task-list">
+
+                            @for (task of plan.tasks; track $index) {
+
+                                <article class="plan-task">
+
+                                    <div class="task-heading">
+                                        <h3>
+                                            Day {{ task.day }} — {{ task.title }}
+                                        </h3>
+
+                                        <span class="priority"
+                                              [attr.data-priority]="task.priority">
+                                            {{ task.priority }}
+                                        </span>
+                                    </div>
+
+                                    <p>{{ task.description }}</p>
+
+                                    <div class="task-metadata">
+                                        <span>{{ task.estimatedMinutes }} minutes</span>
+                                        <span>Due: {{ task.dueDate }}</span>
+                                    </div>
+
+                                </article>
+
+                            }
+
+                        </div>
+
+                        <button class="primary-button"
+                                [disabled]="loading()"
+                                (click)="applyReschedule()">
+                            @if (loading()) {
+                                <i class="pi pi-spin pi-spinner"></i>
+                                Applying plan...
+                            } @else {
+                                Approve &amp; Apply Revised Plan
+                            }
+                        </button>
+
+                    }
+
+                           </div>
+
+            }
+
+            </div> <!-- adaptive-preview -->
+        </div> <!-- adaptive-workspace -->
+
+        </section>
+
+    </p-dialog>
+    }
+<footer class="planner-footer">
+
+    <span>
+        <i class="pi pi-sparkles"></i>
+        TaskFlow AI Workspace
+    </span>
+
+    <span>Powered by Gemini &amp; Groq</span>
+
+</footer>
+</div>

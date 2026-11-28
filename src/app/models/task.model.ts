@@ -38,6 +38,9 @@ export interface Task {
   userName?: string; // Included for Admin views to attribute task ownership
   createdAt: string;
   updatedAt?: string;
+  goalId?: string;
+  objectiveId?: number;
+  estimatedMinutes?: number;
 }
 
 /**
