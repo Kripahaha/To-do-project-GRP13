@@ -88,4 +88,10 @@ export class AiPlannerService {
             { proposal }
         );
     }
+    // Delete a goal and its associated tasks
+deleteGoal(goalId: string): Observable<void> {
+    return this.http.delete<void>(
+        `${this.apiUrl}/goals/${goalId}`
+    );
+}
 }

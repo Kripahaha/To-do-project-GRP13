@@ -5,10 +5,12 @@
     <header class="planner-header">
 
     <div class="workspace-nav">
-        <a routerLink="/user/dashboard" class="back-link">
-            <i class="pi pi-arrow-left"></i>
-            TaskFlow Dashboard
-        </a>
+        <a routerLink="/user/dashboard"
+   class="back-link floating-back"
+   aria-label="Back to dashboard">
+    <i class="pi pi-arrow-left"></i>
+    Back
+</a>
 
         <div class="workspace-actions">
             <span class="workspace-label">
@@ -362,11 +364,23 @@
             <article class="goal-card">
 
                 <div class="goal-heading">
-                    <h3>{{ goal.goal }}</h3>
-                    <strong>
-                        {{ goal.progress.progressPercentage }}%
-                    </strong>
-                </div>
+    <h3>{{ goal.goal }}</h3>
+
+    <div class="goal-heading-actions">
+        <strong>
+            {{ goal.progress.progressPercentage }}%
+        </strong>
+
+        <button type="button"
+                class="delete-goal-button"
+                title="Delete goal"
+                aria-label="Delete goal"
+                [disabled]="loading()"
+                (click)="openDeleteGoal(goal)">
+            <i class="pi pi-trash"></i>
+        </button>
+    </div>
+</div>
 
                 <div class="progress-track">
                     <div class="progress-fill"
@@ -697,6 +711,72 @@
 
     </p-dialog>
     }
+
+    <!-- Delete Goal Confirmation -->
+@if (goalToDelete(); as goal) {
+    <p-dialog
+        header="Delete Goal"
+        [visible]="true"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [closable]="!loading()"
+        [closeOnEscape]="!loading()"
+        [dismissableMask]="false"
+        [style]="{ width: '92vw', maxWidth: '440px' }"
+        (visibleChange)="!$event && cancelDeleteGoal()">
+
+        <div class="delete-confirmation">
+
+            <div class="delete-warning-icon">
+                <i class="pi pi-trash"></i>
+            </div>
+
+            <h3>Delete this goal?</h3>
+
+            <strong>{{ goal.goal }}</strong>
+
+            <p>
+                This will permanently delete this goal
+                and all its {{ goal.tasks.length }} associated
+                tasks, including completed tasks.
+            </p>
+
+            <p>This action cannot be undone.</p>
+
+            @if (error()) {
+                <div class="alert error-alert">
+                    {{ error() }}
+                </div>
+            }
+
+            <div class="delete-dialog-actions">
+                <button type="button"
+                        class="secondary-button"
+                        [disabled]="loading()"
+                        (click)="cancelDeleteGoal()">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="confirm-delete-button"
+                        [disabled]="loading()"
+                        (click)="confirmDeleteGoal()">
+
+                    @if (loading()) {
+                        <i class="pi pi-spin pi-spinner"></i>
+                        Deleting...
+                    } @else {
+                        <i class="pi pi-trash"></i>
+                        Delete Goal
+                    }
+                </button>
+            </div>
+
+        </div>
+    </p-dialog>
+}
+
 <footer class="planner-footer">
 
     <span>

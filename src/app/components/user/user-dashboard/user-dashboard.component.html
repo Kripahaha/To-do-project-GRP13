@@ -15,19 +15,44 @@
       [pageSubtitle]="'Welcome back, ' + (authService.currentUser()?.name || 'User') + '! Here is your productivity summary.'"
       (toggleSidebar)="toggleSidebar()"
     ></app-navbar>
-    <!-- AI Planner Navigation -->
-<div class="flex justify-end mb-5">
-    <a
-        routerLink="/user/ai-planner"
-        class="inline-flex items-center gap-2 px-5 py-3
-               rounded-xl bg-gradient-to-r
-               from-[#7054C8] to-[#A5A0F5]
-               text-white font-semibold shadow-md
-               hover:opacity-90 transition-all">
-        <i class="pi pi-sparkles"></i>
-        AI Goal Planner
-    </a>
-</div>
+    
+<!-- AI Planner Feature Banner -->
+<section class="ai-feature-banner">
+
+  <div class="ai-feature-intro">
+    <div class="ai-feature-icon">
+      <i class="pi pi-bullseye"></i>
+    </div>
+
+    <div>
+      <h2>AI Goal Planner</h2>
+      <p>Turn your goals into personalized action plans.</p>
+    </div>
+  </div>
+
+  <div class="ai-feature-steps">
+    <span>
+      <i class="pi pi-bullseye"></i>
+      Set Goal
+    </span>
+
+    <span>
+      <i class="pi pi-calendar"></i>
+      Get Plan
+    </span>
+
+    <span>
+      <i class="pi pi-sync"></i>
+      Adapt & Track
+    </span>
+  </div>
+
+  <a routerLink="/user/ai-planner" class="ai-feature-button">
+    Create a Goal Plan
+    <i class="pi pi-arrow-right"></i>
+  </a>
+
+</section>
 
     <!-- OVERVIEW STATISTICS CARDS -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">

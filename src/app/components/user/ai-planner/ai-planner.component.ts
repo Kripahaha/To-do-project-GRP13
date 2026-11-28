@@ -49,6 +49,7 @@ export class AiPlannerComponent implements OnInit {
     generatedPlan = signal<GeneratePlanResponse | null>(null);
     revisedProposal = signal<RescheduleResponse | null>(null);
     selectedGoal = signal<SavedGoal | null>(null);
+    goalToDelete = signal<SavedGoal | null>(null);
 
     private generatedRequest: GeneratePlanRequest | null = null;
 
@@ -261,11 +262,54 @@ export class AiPlannerComponent implements OnInit {
         this.selectedGoal.set(null);
         this.revisedProposal.set(null);
     }
+openDeleteGoal(goal: SavedGoal): void {
+    if (this.loading()) return;
 
+    this.clearMessages();
+    this.goalToDelete.set(goal);
+}
+
+cancelDeleteGoal(): void {
+    if (this.loading()) return;
+
+    this.goalToDelete.set(null);
+    this.clearMessages();
+}
+
+confirmDeleteGoal(): void {
+    const goal = this.goalToDelete();
+
+    if (!goal || this.loading()) return;
+
+    this.clearMessages();
+    this.loading.set(true);
+
+    this.aiService.deleteGoal(goal.id)
+        .pipe(finalize(() => this.loading.set(false)))
+        .subscribe({
+            next: () => {
+                this.goalToDelete.set(null);
+
+                this.goals.update(goals =>
+                    goals.filter(item => item.id !== goal.id)
+                );
+
+                this.showSuccess(
+                    'Goal and associated tasks deleted successfully.'
+                );
+
+                this.loadGoals();
+                this.refreshTasks();
+            },
+            error: err => this.error.set(
+                err.error?.message || 'Unable to delete goal.'
+            )
+        });
+}
     private refreshTasks(): void {
         this.taskService.getTasks().subscribe({
             error: () => this.error.set(
-                'Plan saved, but dashboard refresh failed.'
+                'Changes saved, but dashboard refresh failed.'
             )
         });
     }

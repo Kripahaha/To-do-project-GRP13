@@ -294,3 +294,14 @@ export async function applyRevisedPlan(
     });
 }
 
+// Delete a goal and all its associated tasks
+export async function deleteGoal(userId, goalId) {
+    const deleted = await db('goals')
+        .where({
+            id: goalId,
+            user_id: userId
+        })
+        .del();
+
+    return deleted > 0;
+}

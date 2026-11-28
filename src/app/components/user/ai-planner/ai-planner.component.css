@@ -1195,3 +1195,164 @@ summary {
 .groq-logo { background: linear-gradient(135deg,#ffe5c5,#ffc6ae); color: #a63d16; }
 :host-context(html.dark) .creation-card .section-icon { background: #573039; color: #ffb8a1; }
 :host-context(html.dark) .goals-panel .goals-icon { background: #303e68; color: #b6ceff; }
+/* Floating Back Button */
+
+/* Floating Back Button */
+
+.back-link.floating-back {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f3eaff, #e4d7fa);
+    border: 1px solid #d4c5ef;
+    color: #6549be;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.back-link.floating-back i {
+    font-size: 18px;
+    font-weight: 900;
+    -webkit-text-stroke: 0.6px currentColor;
+}
+
+.back-link.floating-back:hover {
+    background: #e3d8fa;
+    transform: translateY(-2px);
+}
+
+:host-context(html.dark) .back-link.floating-back {
+    background: linear-gradient(135deg, #39294f, #2c2342);
+    border-color: #594779;
+    color: #e0caff;
+}
+
+:host-context(html.dark) .back-link.floating-back:hover {
+    background: #40315c;
+}
+
+.workspace-nav {
+    justify-content: flex-end;
+    min-height: 46px;
+}
+
+@media (max-width: 640px) {
+    .back-link.floating-back {
+        top: 16px;
+        left: 16px;
+        padding: 10px 16px;
+    }
+}
+/* Goal Deletion */
+
+.goal-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.delete-goal-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 10px;
+    background: #fee2e2;
+    color: #dc2626;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.delete-goal-button:hover {
+    background: #fecaca;
+    transform: translateY(-2px);
+}
+
+.delete-confirmation {
+    text-align: center;
+    padding: 12px 4px;
+}
+
+.delete-warning-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 26px;
+}
+
+.delete-confirmation h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.delete-confirmation p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+.delete-dialog-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.confirm-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #dc2626;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.confirm-delete-button:hover {
+    background: #b91c1c;
+}
+
+.delete-goal-button:disabled,
+.confirm-delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Dark Mode */
+
+:host-context(html.dark) .delete-goal-button,
+:host-context(html.dark) .delete-warning-icon {
+    background: #422333;
+    color: #fb7185;
+}
+
+:host-context(html.dark) .delete-goal-button:hover {
+    background: #593044;
+}

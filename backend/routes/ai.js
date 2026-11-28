@@ -2,7 +2,8 @@ import {
     saveGoal,
     getGoals,
     generateRevisedPlan,
-    applyRevisedPlan
+    applyRevisedPlan,
+    deleteGoal
 } from '../services/goal-service.js';
 import { toTask } from '../mappers.js';
 import { authenticate } from '../plugins/auth.js';
@@ -382,6 +383,41 @@ app.post('/api/ai/goals/:id/reschedule', {
         });
     }
 });
+
+app.delete('/api/ai/goals/:id', {
+    schema: {
+        params: {
+            type: 'object',
+            required: ['id'],
+            properties: {
+                id: { type: 'integer', minimum: 1 }
+            }
+        }
+    }
+}, async (request, reply) => {
+    try {
+        const deleted = await deleteGoal(
+            request.user.id,
+            request.params.id
+        );
+
+        if (!deleted) {
+            return reply.code(404).send({
+                message: 'Goal not found.'
+            });
+        }
+
+        return reply.code(204).send();
+
+    } catch (error) {
+        request.log.error(error);
+
+        return reply.code(500).send({
+            message: 'Unable to delete goal.'
+        });
+    }
+});
+
 app.post('/api/ai/goals/:id/apply-reschedule', {
     schema: {
         params: {
